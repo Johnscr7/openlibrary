@@ -5,6 +5,32 @@ import pytest
 from .. import dateutil
 
 
+def test_date_cutoffs_are_computed_at_call_time(monkeypatch):
+    class FakeDate(dt.date):
+        _today = dt.date(2026, 9, 1)
+
+        @classmethod
+        def today(cls):
+            return cls._today
+
+    class FakeDateTime(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            today = FakeDate.today()
+            return cls(today.year, today.month, today.day)
+
+    monkeypatch.setattr(dt, "date", FakeDate)
+    monkeypatch.setattr(dt, "datetime", FakeDateTime)
+
+    assert dateutil.date_one_week_ago() == dt.date(2026, 8, 25)
+    assert dateutil.date_one_month_ago() == dt.date(2026, 8, 2)
+
+    FakeDate._today = dt.date(2026, 10, 2)
+
+    assert dateutil.date_one_week_ago() == dt.date(2026, 9, 25)
+    assert dateutil.date_one_month_ago() == dt.date(2026, 9, 1)
+
+
 def test_parse_date():
     assert dateutil.parse_date("2010") == dt.date(2010, 1, 1)
     assert dateutil.parse_date("2010-02") == dt.date(2010, 2, 1)
