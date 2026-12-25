@@ -188,3 +188,45 @@ def test_names_are_escaped():
     html = render_sidebar(username="<b>x", owners_page=True, counts=FULL_COUNTS, lists=[FakeList("/people/x/lists/OL1L", "<i>list")])
     assert "<b>x" not in html
     assert "<i>list" not in html
+
+
+def render_list_page(owners_page):
+    mb = SimpleNamespace(
+        username="someuser",
+        key="list",
+        is_my_page=owners_page,
+        is_public=True,
+        is_subscribed=-1,
+        me=SimpleNamespace(key="/people/someuser") if owners_page else None,
+        counts=FULL_COUNTS,
+        lists=[],
+        current_goal=None,
+        yearly_reads=[],
+    )
+    return render_jinja_template(
+        "account/view.html.jinja",
+        mb=mb,
+        content="",
+        header_title="My Favourite Books",
+        page=FakeList("/people/someuser/lists/OL1L", "My Favourite Books"),
+        header_count=None,
+        share="",
+        databar="",
+        request_path="/people/someuser/lists/OL1L",
+        shelf_ids=SHELF_IDS,
+        year=2026,
+        pending_action_msg="",
+    )
+
+
+def test_owner_sees_list_title_in_header():
+    html = render_list_page(owners_page=True)
+    assert '<h1 class="details-header__title">' in html
+    assert "My Favourite Books" in html
+
+
+def test_visitor_header_leaves_list_title_to_page_body():
+    # Visitors get the title from type/list/view_body, so the My Books
+    # header must not repeat it.
+    html = render_list_page(owners_page=False)
+    assert "My Favourite Books" not in html
