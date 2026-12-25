@@ -8,7 +8,7 @@ from infogami.utils.view import public
 from openlibrary.core.async_db import fetch_all, fetch_one, fetch_val
 from openlibrary.utils import extract_numeric_id_from_olid
 from openlibrary.utils.async_utils import async_bridge
-from openlibrary.utils.dateutil import DATE_ONE_MONTH_AGO, DATE_ONE_WEEK_AGO
+from openlibrary.utils.dateutil import date_one_month_ago, date_one_week_ago
 
 from . import db  # noqa: TID251
 
@@ -746,7 +746,7 @@ class Observations(db.CommonExtras):
                 count(DISTINCT username) FILTER (WHERE created >= %(week_ago)s) AS reviewers_week
             FROM observations
         """
-        row = await fetch_one(query, {"month_ago": DATE_ONE_MONTH_AGO, "week_ago": DATE_ONE_WEEK_AGO})
+        row = await fetch_one(query, {"month_ago": date_one_month_ago(), "week_ago": date_one_week_ago()})
         assert row is not None
         return {
             "total_reviews": {"total": row["reviews_total"], "month": row["reviews_month"], "week": row["reviews_week"]},
