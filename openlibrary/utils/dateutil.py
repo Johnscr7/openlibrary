@@ -38,10 +38,20 @@ def date_n_days_ago(n: int | None = None, start=None) -> dt.date | None:
     return (_start - dt.timedelta(days=n)) if n else None
 
 
-DATE_ONE_YEAR_AGO = date_n_days_ago(n=365)
-DATE_ONE_MONTH_AGO = date_n_days_ago(n=days_in_current_month())
-DATE_ONE_WEEK_AGO = date_n_days_ago(n=7)
-DATE_ONE_DAY_AGO = date_n_days_ago(n=1)
+def date_one_year_ago() -> dt.date:
+    return todays_date_minus(days=365)
+
+
+def date_one_month_ago() -> dt.date:
+    return todays_date_minus(days=days_in_current_month())
+
+
+def date_one_week_ago() -> dt.date:
+    return todays_date_minus(days=7)
+
+
+def date_one_day_ago() -> dt.date:
+    return todays_date_minus(days=1)
 
 
 def parse_date(datestr: str) -> dt.date:
