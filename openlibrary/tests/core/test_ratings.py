@@ -17,7 +17,7 @@ import pytest
 from openlibrary.core import async_db
 from openlibrary.core.cache import MemoryCache
 from openlibrary.core.ratings import Ratings
-from openlibrary.utils.dateutil import DATE_ONE_MONTH_AGO, DATE_ONE_WEEK_AGO
+from openlibrary.utils.dateutil import date_one_month_ago, date_one_week_ago
 
 
 @pytest.fixture(autouse=True)
@@ -318,7 +318,7 @@ async def test_summary_is_one_query(helpers):
     helpers.fetch_one.assert_awaited_once()
     (query, params), _kwargs = helpers.fetch_one.await_args
     assert "count(DISTINCT username) FILTER (WHERE created >= %(week_ago)s)" in query
-    assert params == {"month_ago": DATE_ONE_MONTH_AGO, "week_ago": DATE_ONE_WEEK_AGO}
+    assert params == {"month_ago": date_one_month_ago(), "week_ago": date_one_week_ago()}
 
 
 # --- Sync bridge tests -----------------------------------------------------------
@@ -436,4 +436,4 @@ class TestRatingsIntegration:
             "total_star_raters": {"total": 3, "month": 2, "week": 1},
         }
         assert await Ratings.most_rated_books(limit=1) == [{"work_id": 1, "cnt": 2}]
-        assert await Ratings.most_rated_books(since=DATE_ONE_WEEK_AGO) == [{"work_id": 1, "cnt": 1}]
+        assert await Ratings.most_rated_books(since=date_one_week_ago()) == [{"work_id": 1, "cnt": 1}]
