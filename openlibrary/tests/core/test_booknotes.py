@@ -10,7 +10,7 @@ import pytest
 
 from openlibrary.core import async_db
 from openlibrary.core.booknotes import Booknote, Booknotes
-from openlibrary.utils.dateutil import DATE_ONE_MONTH_AGO, DATE_ONE_WEEK_AGO
+from openlibrary.utils.dateutil import date_one_month_ago, date_one_week_ago
 
 
 @pytest.fixture
@@ -42,7 +42,7 @@ async def test_summary(helpers):
     (query, params), _kwargs = helpers.fetch_one.await_args
     assert "FILTER (WHERE created >= %(month_ago)s)" in query
     assert "FILTER (WHERE created >= %(week_ago)s)" in query
-    assert params == {"month_ago": DATE_ONE_MONTH_AGO, "week_ago": DATE_ONE_WEEK_AGO}
+    assert params == {"month_ago": date_one_month_ago(), "week_ago": date_one_week_ago()}
 
 
 @pytest.mark.asyncio
